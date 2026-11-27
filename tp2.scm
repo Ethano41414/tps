@@ -345,7 +345,7 @@ Exo 3 (2d)
 
 
 
-Exercice 4
+Exercice 4  (a faire plus tard)
 
 (define listofn(lambda (l n vl)
     (if (zero? n)
@@ -369,7 +369,7 @@ Exercice 4
     (letrec((pcr (lambda (count l)
         (if (= count (+ n 1))
             l
-            (pcr (+ count 1)    (map cons (listofn_concat E (expt (len E) count) '()))        )
+            (pcr (+ count 1)    (map cons (listofn_concat E (expt (len E 0) count) '()))        )
         )
     )))
     (pcr 0 (listofn '() n '()))
@@ -390,18 +390,83 @@ Exercice 4
 
 
 
+Exercice 5
+(define member?(lambda(value l)(if(null? l)#f(if(equal? value(car l))#t(member? value(cdr l))))))
+(define last(lambda (l)(if(null? l)#f(if(null?(cdr l))(car l)(last (cdr l))))))
+(define parcourir(lambda (G letter)
+    (if(null? G)
+        (error "letter not in Graph")
+        (if(equal? letter (caar G))
+            (cadar G)
+            (parcourir (cdr G) letter)
+        )
+    )
+))
+(define lists_with(lambda(num l nl)
+    (if (null? l)
+        nl
+        (if (equal? num (last (car l)))
+            (lists_with num (cdr l) (append nl (list (car l))))
+            (lists_with num (cdr l) nl)
+        )
+    )
+))
+(define add_paths(lambda (l goal part_of_G nl)
+    (if (equal? (last l) goal)
+        (list l)
+        (if(null? part_of_G)
+            nl
+            (if (member? (car part_of_G) l)
+                (add_paths l goal (cdr part_of_G) nl)
+                (add_paths l goal (cdr part_of_G) (append nl (list (append l (list (car part_of_G))))))
+            )
+        )
+    )
+))
+
+
+(define chemins(lambda(st ed G)
+    (letrec((chemrec (lambda (ll nl)
+        (if (equal? ll nl)
+            (lists_with ed nl '())
+            (chemrec nl (append-map (lambda (x) (add_paths x ed (parcourir G (last x)) '())) nl))
+        )
+    )))
+    (chemrec '() (list (list st)))
+    )
+))
+
+
+(let ((G '(
+       (D (A C))
+       (A (D C B))
+       (C (B))
+       (B ())
+    )
+  ))
+  (chemins 'a 'b G) 
+)
 
 
 
 
 
+Exercice 6
 
+(define getl(lambda (ind l cnt)(if(null? l)(error "ERROR (getl): Null list or not valid index")(if(= ind cnt)(car l)(getl ind (cdr l) (+ cnt 1))))))
 
+(define trace(lambda (M)
+    (letrec((rtrace (lambda (l c cnt)
+        (if (null? l)
+            cnt
+            (rtrace (cdr l) (+ c 1) (+ cnt (getl c (car l) 0)))
+        )
+    )))
+    (rtrace M 0 0)
+    )
+))
 
-
-
-
-
+(trace '((2 1) (1 2)))
 
 
 
