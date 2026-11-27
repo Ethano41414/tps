@@ -1,4 +1,4 @@
-sfyhkdkghdgkh
+
 
 Exercice 1 (1)
 
@@ -347,31 +347,38 @@ Exo 3 (2d)
 
 Exercice 4
 
-(define puissance_cartesienne(lambda (E n)
+(define listofn(lambda (l n vl)
     (if (zero? n)
-        '()
-        (letrec((ballade (lambda ()
-        )))
-        (if (null? E)
-            '()
-            (ballade())
-        )
-        )
+        vl
+        (listofn l (- n 1) (cons l vl))
+    )
+))
+(define listofn_concat(lambda (l n vl)
+    (if (zero? n)
+        vl
+        (listofn_concat l (- n 1) (append l vl))
     )
 ))
 
+(map cons '(1 2 3) (list '() '() '()))
+
+(map cons '(1 2 3) '((1) (1) (1)))
 
 
+(define produit_cartesien(lambda (E n)
+    (letrec((pcr (lambda (count l)
+        (if (= count (+ n 1))
+            l
+            (pcr (+ count 1)    (map cons (listofn_concat E (expt (len E) count) '()))        )
+        )
+    )))
+    (pcr 0 (listofn '() n '()))
+    )
+))
 
+(produit_cartesien '(0 1 2) 4)
 
-
-
-
-
-
-
-
-
+(listofn_concat '(1 2 3) (expt 3 1) '())
 
 
 
