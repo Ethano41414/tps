@@ -452,8 +452,23 @@ Exercice 5
 
 
 Exercice 6
+(define len(lambda (l cnt) (if (null? l) cnt (len (cdr l) (+ cnt 1)))))
 
 (define getl(lambda (ind l cnt)(if(null? l)(error "ERROR (getl): Null list or not valid index")(if(= ind cnt)(car l)(getl ind (cdr l) (+ cnt 1))))))
+
+(define isallsamelen(lambda (m)
+    (letrec ((reco (lambda (l curlen)
+        (if (null? l) #t
+            (if (= curlen (len (car l) 0))
+                (reco (cdr l) curlen)
+                #f
+            )
+        )
+    )))
+    (reco (cdr m) (len (car m) 0))
+    )
+))
+
 
 (define trace(lambda (M)
     (letrec((rtrace (lambda (l c cnt)
@@ -462,32 +477,72 @@ Exercice 6
             (rtrace (cdr l) (+ c 1) (+ cnt (getl c (car l) 0)))
         )
     )))
-    (rtrace M 0 0)
+    (if (and (= (len M 0) (len (car M) 0)) (isallsamelen M))
+        (rtrace M 0 0)
+        (error "Not a square matrix")
+    )
     )
 ))
 
 (trace '((2 1) (1 2)))
 
+(trace '((4 5) (4 8 9)))
+
+
+(trace '((4 4 5) (4 8 9) (7 8 9)))
+
+
+
+(define transpose(lambda (m)
+    (apply map list m)
+))
+
+(transpose '((1 2 3) (4 5 6)))
+
+
+(define MV(lambda (m v)
+    (if (or (null? m) (null? v) (not (= (len (car m) 0) (len v 0))))
+        (error "ERROR (MV) Invalid matrix sizes")
+        (map (lambda (l)
+            (letrec ((reci (lambda (l1 vc acc)
+                (if (null? l1) acc
+                    (reci (cdr l1) (cdr vc) (+ acc (* (car l1) (car vc))))
+                )
+            )))
+            (reci l v 0)
+            )
+        ) m)
+    )
+))
+
+(MV '((1 2 3) (4 5 6) (7 8 0)) '(1 2 2))
+
+
+
+(define AL(lambda (m)
+    (lambda (v)
+        (map (lambda (l)
+            (letrec ((reci (lambda (l1 vc acc)
+                (if (null? l1) acc
+                    (reci (cdr l1) (cdr vc) (+ acc (* (car l1) (car vc))))
+                )
+            )))
+            (reci l v 0)
+            )
+        ) m)
+    )
+))
+
+
+
+((AL '((1 2 3) (4 5 6) (7 8 0))) '(1 2 2))
 
 
 
 
+(define matrice a n
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+(en gros c'est appliquer la base cnonique sur les vecteurs de la base cannonique)
